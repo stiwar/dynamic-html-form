@@ -3,9 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/main.css">
     <title>Document</title>
 </head>
 <body>
-    <script src="main.js"></script>
+    <label for="typeElementSelect">Select a type of element:</label>
+    <select name="elementsSelect" id="typeElementSelect">
+      <option value="">Choose...</option>
+      <option value="1">Input Text</option>
+      <option value="2">Button</option>
+      <option value="3">Select</option>
+    </select>
+    <table>
+    </table>
+    <div>
+        <button id="addElement">Add Element</button>
+    </div>
+    <br>
+    <table id="elementsList">
+        <tr>
+          <th>Type of element</th>
+          <th>id</th>
+          <th colspan="2">Actions</th>
+        </tr>
+    </table>
+    <script src="js/main.js" type="module"></script>
 </body>
 </html>
