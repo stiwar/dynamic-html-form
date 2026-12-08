@@ -20,6 +20,7 @@ const elementsToCreate = new Map([
       ]);
 
 let htmlElements = null;
+let elementsCounter = null;
 let optionSelected = null;
 let btnAddElement = null;
 let typeElementSelect = null;
@@ -36,7 +37,8 @@ function init() {
 }
 
 function initGlobalVariables() {
-  htmlElements = [];
+  htmlElements = new Map(); //[];
+  elementsCounter = 0;
   btnAddElement = document.getElementById("addElement");
   typeElementSelect = document.getElementsByTagName("select")[0];
   tableElementForm = document.getElementsByTagName("table")[0];
@@ -122,11 +124,10 @@ function addTextFieldElement() {
   let nameTextField = document.getElementById("nameTextField").value;
   let classesTextField = document.getElementById("classesTextField").value;
   let inputTextObj = new TextField(typeTextField, idTextField, nameTextField, classesTextField, labelTextField);
-  let inputText = inputTextObj.build();
+  let inputTextContainer = inputTextObj.build();
 
-  renderNewRow(inputTextObj);
+  processNewRow(inputTextObj, inputTextContainer);
 
-  htmlElements.push(inputText);
   cleanElementForm();
 }
 
@@ -137,9 +138,8 @@ function addButtonElement() {
   let buttonObj = new Button(typeButton, valueButton, classesButton);
   let button = buttonObj.build();
 
-  renderNewRow(buttonObj);
+  processNewRow(buttonObj, button);
 
-  htmlElements.push(button);
   cleanElementForm();
 }
 
@@ -152,25 +152,45 @@ function addSelectElement() {
   let selectContainer = selectObj.build();
 
   appendOptionsToSelectElement(selectObj, selectContainer);
-  renderNewRow(selectObj);
+  processNewRow(selectObj, selectContainer);
 
-  htmlElements.push(selectContainer);
   cleanElementForm();
 }
 
+function processNewRow(elementObject, elementToAdd) {
+  renderNewRow(elementObject);
+  addNewElementToMap(elementToAdd);
+}
+
+function addNewElementToMap(htmlElementToAdd) {
+  let key = `actions_${elementsCounter}`;
+  htmlElements.set(key, htmlElementToAdd);
+  ++elementsCounter;
+}
+
 function renderNewRow(elementObj) {
-  let tableListContent = `
-        <tr> 
+  let rowId = `actions_${elementsCounter}`;
+  let buttonRemove;
+  let tableListContent;
+  let currentRow;
+
+  tableListContent = `
+        <tr id="${rowId}">
           <td>${elementObj.getShortDescription()}</td>
           <td>${elementObj.id}</td>
           <td>
-            <button id="">Detail</button>
-            <button id="">Remove</button>
+            <button id="btn_detail_${elementsCounter}">Detail</button>
+            <button id="btn_remove_${elementsCounter}">Delete</button>
           </td>
         </tr>
   `;
 
   tableList.insertAdjacentHTML("beforeend", tableListContent);
+
+  buttonRemove = document.getElementById(`btn_remove_${elementsCounter}`);
+  currentRow = document.getElementById(`${rowId}`);
+
+  buttonRemove.onclick = () => processRemoveElementRow(currentRow, rowId);
 }
 
 function cleanElementForm() {
@@ -192,4 +212,9 @@ function appendOptionsToSelectElement(selectObject, selectDivElement) {
   }
 
   selectObject.appendOptions(selectElement, options);
+}
+
+function processRemoveElementRow(rowToRemove, keyRowIdToRemove) {
+  rowToRemove.remove();
+  htmlElements.delete(keyRowIdToRemove);
 }
