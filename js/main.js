@@ -37,7 +37,7 @@ function init() {
 }
 
 function initGlobalVariables() {
-  htmlElements = new Map(); //[];
+  htmlElements = new Map();
   elementsCounter = 0;
   btnAddElement = document.getElementById("addElement");
   typeElementSelect = document.getElementsByTagName("select")[0];
@@ -170,11 +170,7 @@ function addNewElementToMap(htmlElementToAdd) {
 
 function renderNewRow(elementObj) {
   let rowId = `actions_${elementsCounter}`;
-  let buttonRemove;
-  let tableListContent;
-  let currentRow;
-
-  tableListContent = `
+  let tableListContent = `
         <tr id="${rowId}">
           <td>${elementObj.getShortDescription()}</td>
           <td>${elementObj.id}</td>
@@ -187,10 +183,16 @@ function renderNewRow(elementObj) {
 
   tableList.insertAdjacentHTML("beforeend", tableListContent);
 
-  buttonRemove = document.getElementById(`btn_remove_${elementsCounter}`);
-  currentRow = document.getElementById(`${rowId}`);
+  addEventListenerActions(rowId);
+}
 
-  buttonRemove.onclick = () => processRemoveElementRow(currentRow, rowId);
+function addEventListenerActions(currentRowId) {
+  let buttonDetail = document.getElementById(`btn_detail_${elementsCounter}`);
+  let buttonRemove = document.getElementById(`btn_remove_${elementsCounter}`);
+  let currentRow = document.getElementById(`${currentRowId}`);
+
+  buttonDetail.onclick = () => showElementDetail(currentRowId);
+  buttonRemove.onclick = () => processRemoveElementRow(currentRow, currentRowId);
 }
 
 function cleanElementForm() {
@@ -217,4 +219,12 @@ function appendOptionsToSelectElement(selectObject, selectDivElement) {
 function processRemoveElementRow(rowToRemove, keyRowIdToRemove) {
   rowToRemove.remove();
   htmlElements.delete(keyRowIdToRemove);
+}
+
+function showElementDetail(keyRowId) {
+  let elementToShow = htmlElements.get(keyRowId);
+  let popUpWindow = window.open();
+
+  popUpWindow.document.body.style.backgroundColor = "#ffffff";
+  popUpWindow.document.body.textContent = elementToShow.outerHTML;
 }
