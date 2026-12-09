@@ -103,20 +103,8 @@ function renderSelectForm() {
 
 function renderOptions(numberOfOptions) {
   const tableBody = tableElementForm.querySelector("tbody");
-  let optionsHtml = getOptionsSelectFormHtml(numberOfOptions); /*``;
+  let optionsHtml = getOptionsSelectFormHtml(numberOfOptions);
 
-  for(let i = 1; i <= numberOfOptions; i++) {
-    optionsHtml += `
-        <tr name="newOption">
-          <td><label for="textOption${i}">text option ${i}: </label></td>
-          <td><input type="text" id="textOption${i}"></td>
-        </tr>
-        <tr name="newOption">
-          <td><label for="valueOption${i}">value option ${i}: </label></td>
-          <td><input type="text" id="valueOption${i}"></td>
-        </tr>`
-  }
-*/
   tableBody.querySelectorAll('tr[name="newOption"]').forEach(row => row.remove());
   tableBody.insertAdjacentHTML("beforeend", optionsHtml);
 }
@@ -127,7 +115,17 @@ function addElement() {
 }
 
 function printHtmlOutput() {
-// aquí va el PopUp
+  let popUpWindow;
+  let htmlOutPut = "";
+
+  htmlElements.forEach((value, key) => {
+    htmlOutPut += value.outerHTML;
+  });
+
+  popUpWindow = window.open();
+  popUpWindow.document.body.style.backgroundColor = "#ffffff";
+  popUpWindow.document.body.textContent = htmlOutPut;
+
 }
 
 function addTextFieldElement() {
