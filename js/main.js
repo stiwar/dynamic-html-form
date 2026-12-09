@@ -3,6 +3,7 @@ import {Button}                   from './models/button.js';
 import {Select}                   from './models/select.js';
 import {OptionSelect}             from './models/optionSelect.js';
 
+import {getButtonActionsHtml}     from './views/buttonActions.js';
 import {getButtonFormHtml}        from './views/buttonForm.js';
 import {getSelectFormHtml}        from './views/selectForm.js';
 import {getOptionsSelectFormHtml} from './views/optionsSelectForm.js';
@@ -181,16 +182,7 @@ function addNewElementToMap(htmlElementToAdd) {
 
 function renderNewRow(elementObj) {
   let rowId = `actions_${elementsCounter}`;
-  let tableListContent = `
-        <tr id="${rowId}">
-          <td>${elementObj.getShortDescription()}</td>
-          <td>${elementObj.id}</td>
-          <td>
-            <button id="btn_detail_${elementsCounter}">Detail</button>
-            <button id="btn_remove_${elementsCounter}">Delete</button>
-          </td>
-        </tr>
-  `;
+  let tableListContent = getButtonActionsHtml(elementObj, rowId, elementsCounter);
 
   tableList.insertAdjacentHTML("beforeend", tableListContent);
 
