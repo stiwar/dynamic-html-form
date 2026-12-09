@@ -1,11 +1,12 @@
-import {TextField} from './models/textField.js';
-import {Button} from './models/button.js';
-import {Select} from './models/select.js';
-import {OptionSelect} from './models/optionSelect.js';
+import {TextField}                from './models/textField.js';
+import {Button}                   from './models/button.js';
+import {Select}                   from './models/select.js';
+import {OptionSelect}             from './models/optionSelect.js';
 
-import {getButtonFormHtml} from './views/buttonForm.js';
-import {getSelectFormHtml} from './views/selectForm.js';
-import {getTextFieldFormHtml} from './views/textFieldForm.js';
+import {getButtonFormHtml}        from './views/buttonForm.js';
+import {getSelectFormHtml}        from './views/selectForm.js';
+import {getOptionsSelectFormHtml} from './views/optionsSelectForm.js';
+import {getTextFieldFormHtml}     from './views/textFieldForm.js';
 
 const formForElementsToCreate = new Map([
          [1, renderTextFieldForm],
@@ -26,6 +27,7 @@ let btnAddElement = null;
 let typeElementSelect = null;
 let tableElementForm = null;
 let tableList = null;
+let btnHtmlOutput = null;
 
 init();
 
@@ -43,11 +45,13 @@ function initGlobalVariables() {
   typeElementSelect = document.getElementsByTagName("select")[0];
   tableElementForm = document.getElementsByTagName("table")[0];
   tableList = document.getElementById("elementsList");
+  btnHtmlOutput = document.getElementById("htmlOutput");
 }
 
 function addEventListenerToElements() {
   typeElementSelect.onchange = renderElementForm;
   btnAddElement.onclick = addElement;
+  btnHtmlOutput.onclick = printHtmlOutput;
 }
 
 function renderElementForm() {
@@ -56,16 +60,21 @@ function renderElementForm() {
   if(optionSelected !== 0) {
     let renderForm = formForElementsToCreate.get(optionSelected);
     renderForm();
-    setVisibilityElementForm("visible");
+    setVisibilityElementForm(false);
   } else {
     tableElementForm.innerHTML = "";
-    setVisibilityElementForm("hidden");
+    setVisibilityElementForm(true);
   }
 }
 
-function setVisibilityElementForm(attributeValue) {
-  tableElementForm.style.visibility = attributeValue;
-  btnAddElement.style.visibility = attributeValue;
+function setVisibilityElementForm(isHidden) {
+  tableElementForm.hidden = isHidden;
+  btnAddElement.hidden = isHidden;
+  setBtnHtmlOutputStatus();
+}
+
+function setBtnHtmlOutputStatus() {
+  btnHtmlOutput.hidden = htmlElements.size === 0 ? true : false;
 }
 
 function renderTextFieldForm() {
@@ -94,7 +103,7 @@ function renderSelectForm() {
 
 function renderOptions(numberOfOptions) {
   const tableBody = tableElementForm.querySelector("tbody");
-  let optionsHtml = ``;
+  let optionsHtml = getOptionsSelectFormHtml(numberOfOptions); /*``;
 
   for(let i = 1; i <= numberOfOptions; i++) {
     optionsHtml += `
@@ -107,7 +116,7 @@ function renderOptions(numberOfOptions) {
           <td><input type="text" id="valueOption${i}"></td>
         </tr>`
   }
-
+*/
   tableBody.querySelectorAll('tr[name="newOption"]').forEach(row => row.remove());
   tableBody.insertAdjacentHTML("beforeend", optionsHtml);
 }
@@ -115,6 +124,10 @@ function renderOptions(numberOfOptions) {
 function addElement() {
   let addTypeOfElement = elementsToCreate.get(optionSelected);
   addTypeOfElement();
+}
+
+function printHtmlOutput() {
+// aquí va el PopUp
 }
 
 function addTextFieldElement() {
@@ -219,6 +232,8 @@ function appendOptionsToSelectElement(selectObject, selectDivElement) {
 function processRemoveElementRow(rowToRemove, keyRowIdToRemove) {
   rowToRemove.remove();
   htmlElements.delete(keyRowIdToRemove);
+
+  setBtnHtmlOutputStatus();
 }
 
 function showElementDetail(keyRowId) {
